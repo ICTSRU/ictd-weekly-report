@@ -4,7 +4,7 @@
 <meta name="version" content="<?= version ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ICTD Weekly Status Report — v6.9</title>
+<title>ICTD Weekly Status Report — v7.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -835,7 +835,7 @@ function brandFallback(img){
   <div class="in">
   <div class="brand">
     <div class="brand-text">
-      <h1>ICTD Weekly Status Report <span class="version-badge">v6.9</span></h1>
+      <h1>ICTD Weekly Status Report <span class="version-badge">v7.0</span></h1>
       <p class="sub">Sulaiman Al Rajhi University — Executive Directorate of Communications &amp; Information Technology</p>
     </div>
   </div>
@@ -1067,7 +1067,7 @@ function brandFallback(img){
 <footer class="sru-footer sru-tech-bg-dark">
   <div class="in">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> <span class="or">or</span> Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
-    <div class="footer-version">ICTD Weekly Status Report — Version 6.9 · Sulaiman Al Rajhi University</div>
+    <div class="footer-version">ICTD Weekly Status Report — Version 7.0 · Sulaiman Al Rajhi University</div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener noreferrer"
        aria-label="ITOC — IT Operations Center, Forms" title="ITOC — IT Operations Center · Forms">
       <img src="https://ictsru.github.io/brand/logos/itoc-logo.png" data-fallback="itoc" onerror="brandFallback(this)" alt="ITOC — IT Operations Center">
@@ -1107,7 +1107,6 @@ const RAG_PILL = {Green:'pill-green', Amber:'pill-amber', Red:'pill-red'};
 const TEAM_NAMES = [
   'Abd Alazez Al Awaji',
   'Ammar Al Rowedan',
-  'Atef Elnadi',
   'Azzam Al Aqeel',
   'Mohamed ElMahdy',
   'Mohamed Hassanein',
@@ -1775,8 +1774,13 @@ populateSubmittedBy(defaultSubmitter());
 window.addEventListener('load', function(){
   populateSubmittedBy(defaultSubmitter());
   selectStatus('Green');
-  // Auto-load the entry for the sector/week shown on first paint (BOOTSTRAP is
-  // ready by now), so data is already there without any button.
+  // Default the sector to the one this signed-in user owns (resolved server-side
+  // from the ownership matrix; falls back to NOC). Then auto-load its entry.
+  try{
+    var def = (typeof BOOTSTRAP!=='undefined' && BOOTSTRAP && BOOTSTRAP.defaultSector) ? BOOTSTRAP.defaultSector : '';
+    var sel = document.getElementById('f-sector');
+    if(def && sel.querySelector('option[value="'+def+'"]')) sel.value = def;
+  }catch(e){}
   onSectorOrWeekChange();
 });
 

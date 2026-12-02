@@ -1,5 +1,8 @@
 # Changelog
 
+## v7.0 — 2026-12-02
+- Default the Sector dropdown to the signed-in user's own sector (server-resolved from the ownership matrix; Nawaz=NOC, fallback=NOC); remove Atef Elnadi completely from users, sector owners, and the submitter list, with a one-time live-sheet purge
+
 ## v6.9 — 2026-12-02
 - Auto-load each sector/week entry on selection (manual Load button removed) with an explanatory banner + live status line; remove the Atef sector from all sector lists
 

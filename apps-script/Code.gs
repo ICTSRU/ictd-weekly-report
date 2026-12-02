@@ -25,7 +25,7 @@
 /* ▼▼▼ CONFIG — change per platform ▼▼▼ */
 const APP_NAME       = 'التقرير الأسبوعي لحالة تقنية المعلومات';
 const APP_NAME_EN    = 'ICTD Weekly Status Report';
-const APP_VERSION    = '6.9';
+const APP_VERSION    = '7.0';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 
@@ -71,8 +71,7 @@ const DEFAULT_ALLOWED = [
   ['a.alaqeel@sr.edu.sa',   'Azzam Al Aqeel',  'user',  'Event Support'],
   ['a.alolayan@sr.edu.sa',  '',                'user',  ''],
   ['s.albusayli@sr.edu.sa', '',                'user',  ''],
-  ['i.almutairi@sr.edu.sa', '',                'user',  ''],
-  ['a.elnadi@sr.edu.sa',    'Atef Elnadi',     'user',  'NOC / SOC']
+  ['i.almutairi@sr.edu.sa', '',                'user',  '']
 ];
 const ACCESS_CACHE_SECONDS = 120;
 
@@ -91,8 +90,8 @@ const SHEET_OWNERS = 'SectorOwners';
 const SECTOR_SUPER_EDITORS = ['m.elmahdy@sr.edu.sa'];
 const DEFAULT_SECTOR_OWNERS = [
   // [sector code, label, owners ('ALL' or e-mails separated by commas), notes]
-  ['NOC',       'NOC',             'n.nawaz@sr.edu.sa, a.elnadi@sr.edu.sa', 'matrix: n.nawaz + Atef Elnadi'],
-  ['SOC',       'SOC',             'n.nawaz@sr.edu.sa, a.elnadi@sr.edu.sa', 'matrix: n.nawaz + Atef Elnadi'],
+  ['NOC',       'NOC',             'n.nawaz@sr.edu.sa',     'matrix: n.nawaz'],
+  ['SOC',       'SOC',             'n.nawaz@sr.edu.sa',     'matrix: n.nawaz'],
   ['DSSC',      'DSSC',            'm.omar@sr.edu.sa',      'matrix: m.omar'],
   ['AAU',       'AAU',             'm.saleh@sr.edu.sa',     'matrix: m.saleh'],
   ['FemaleSection', 'Female Section', 's.albusayli@sr.edu.sa, i.almutairi@sr.edu.sa, a.alolayan@sr.edu.sa', 'Female Section — 3 owners'],
@@ -113,6 +112,7 @@ const DAYS_AR_    = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأ
 /* ----------------------------- Web app ------------------------------ */
 
 function doGet() {
+  runOneTimeMaintenance_();
   const email = currentEmail_();
   const status = accessStatus_(email);
   if (status !== 'ok') {
@@ -151,11 +151,12 @@ function getInitialData_() {
       isAdmin: isAdmin_(currentEmail_()),
       userEmail: currentEmail_(),
       userName: currentUserName_(currentEmail_()),
+      defaultSector: defaultSectorForEmail_(currentEmail_()),
       loadedAt: new Date().toISOString()
     };
   } catch (e) {
     console.error('getInitialData_ failed: ' + e);
-    return { rows: [], editable: editableSectors_(currentEmail_()), isAdmin: isAdmin_(currentEmail_()), userEmail: currentEmail_(), userName: currentUserName_(currentEmail_()), error: String(e && e.message || e) };
+    return { rows: [], editable: editableSectors_(currentEmail_()), isAdmin: isAdmin_(currentEmail_()), userEmail: currentEmail_(), userName: currentUserName_(currentEmail_()), defaultSector: defaultSectorForEmail_(currentEmail_()), error: String(e && e.message || e) };
   }
 }
 
@@ -462,6 +463,80 @@ function currentUserName_(email) {
   return local.split(/[._-]+/).filter(String)
     .map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); })
     .join(' ');
+}
+
+/**
+ * The sector to pre-select for a signed-in user: the sector they OWN, read
+ * from the live SectorOwners map. "Everyone" sectors (ALL) are never used as a
+ * personal default. A user who owns several gets the first in this priority
+ * order; a user who owns none (e.g. the CIO) falls back to NOC.
+ */
+var DEFAULT_SECTOR_FALLBACK = 'NOC';
+var DEFAULT_SECTOR_ORDER = ['ITOC', 'NOC', 'SOC', 'DSSC', 'AAU', 'FemaleSection', 'Ammar', 'Nayed', 'AbdAlazez', 'Azzam'];
+function defaultSectorForEmail_(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email) return DEFAULT_SECTOR_FALLBACK;
+  var owners;
+  try { owners = sectorOwners_(); } catch (e) { return DEFAULT_SECTOR_FALLBACK; }
+  for (var i = 0; i < DEFAULT_SECTOR_ORDER.length; i++) {
+    var o = owners[DEFAULT_SECTOR_ORDER[i]];
+    if (!o || o.indexOf('ALL') !== -1) continue;
+    if (o.indexOf(email) !== -1) return DEFAULT_SECTOR_ORDER[i];
+  }
+  return DEFAULT_SECTOR_FALLBACK;
+}
+
+/**
+ * One-time cleanup: fully remove a user from the LIVE sheets (the tabs are the
+ * source of truth after seeding, so editing the code defaults is not enough).
+ * Deletes their AllowedUsers row and strips their e-mail from every
+ * SectorOwners cell, then clears the access/owners caches. Idempotent and
+ * guarded by a Script Property so it runs at most once per e-mail.
+ */
+function purgeRemovedUser_(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email) return;
+  // AllowedUsers: delete the matching row.
+  try {
+    var ash = accessSheet_(false);
+    if (ash && ash.getLastRow() > 1) {
+      var vals = ash.getRange(2, 1, ash.getLastRow() - 1, 1).getValues();
+      for (var i = vals.length - 1; i >= 0; i--) {
+        if (String(vals[i][0] || '').trim().toLowerCase() === email) ash.deleteRow(i + 2);
+      }
+    }
+  } catch (e) { console.error('purge users failed: ' + e); }
+  // SectorOwners: strip the e-mail out of every owners cell.
+  try {
+    var osh = ownersSheet_(false);
+    if (osh && osh.getLastRow() > 1) {
+      var rng = osh.getRange(2, 3, osh.getLastRow() - 1, 1);
+      var cells = rng.getValues(), changed = false;
+      for (var j = 0; j < cells.length; j++) {
+        var raw = String(cells[j][0] || '').trim();
+        if (!raw || raw.toUpperCase() === 'ALL') continue;
+        var kept = raw.split(/[,;\s]+/).map(function (e2) { return e2.trim(); })
+          .filter(function (e2) { return e2 && e2.toLowerCase() !== email; });
+        var joined = kept.join(', ');
+        if (joined !== raw) { cells[j][0] = joined; changed = true; }
+      }
+      if (changed) rng.setValues(cells);
+    }
+  } catch (e) { console.error('purge owners failed: ' + e); }
+  // Drop caches so the removal takes effect immediately.
+  try {
+    var c = CacheService.getScriptCache();
+    c.remove('acl_v1'); c.remove('owners_v1'); c.remove('access_' + email);
+  } catch (e) {}
+}
+
+function runOneTimeMaintenance_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty('purge_aelnadi_done') === '1') return;
+    purgeRemovedUser_('a.elnadi@sr.edu.sa');
+    props.setProperty('purge_aelnadi_done', '1');
+  } catch (e) { console.error('runOneTimeMaintenance_ failed: ' + e); }
 }
 
 function isAdmin_(email) {
