@@ -4,7 +4,7 @@
 <meta name="version" content="<?= version ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ICTD Weekly Status Report — v6.7</title>
+<title>ICTD Weekly Status Report — v6.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -412,6 +412,32 @@
     box-shadow:var(--shadow-lg); display:none; z-index:50; display:flex; align-items:center; gap:8px;
   }
 
+  /* Centered "Saved" banner — big confirmation shown in the middle of the
+     screen after a successful save, over a dimmed backdrop. */
+  .save-overlay{
+    position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
+    background:rgba(28,12,54,.45); backdrop-filter:blur(2px); padding:16px;
+  }
+  .save-overlay.show{display:flex; animation:saveFade .2s ease;}
+  .save-card{
+    background:#fff; border-radius:18px; border-top:6px solid var(--green);
+    box-shadow:0 24px 60px rgba(20,8,40,.35); padding:40px 44px; text-align:center; max-width:440px; width:100%;
+    animation:savePop .28s cubic-bezier(.2,.9,.3,1.3);
+  }
+  .save-card .ring{
+    width:92px; height:92px; margin:0 auto 18px; border-radius:50%;
+    background:#eafaf0; display:grid; place-items:center;
+  }
+  .save-card .ring svg{width:52px; height:52px; stroke:var(--green); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .save-card h2{margin:0 0 6px; font-size:1.7rem; color:var(--green); font-weight:800;}
+  .save-card .sub{margin:0; color:#5b4a72; font-size:1rem; line-height:1.6;}
+  .save-card .sub .en{display:block; direction:ltr; font-size:.9rem; opacity:.85; margin-top:2px;}
+  @keyframes saveFade{from{opacity:0;}to{opacity:1;}}
+  @keyframes savePop{0%{transform:scale(.8); opacity:0;}100%{transform:scale(1); opacity:1;}}
+  :root[data-theme="dark"] .save-card{background:var(--surface,#241533); color:#eee;}
+  :root[data-theme="dark"] .save-card .ring{background:rgba(52,196,107,.16);}
+  :root[data-theme="dark"] .save-card .sub{color:#c8bcdd;}
+
   /* Dashboard */
   .week-select-row{display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap;}
   .week-select-row select{width:auto; min-width:210px; font-weight:600;}
@@ -789,7 +815,7 @@ function brandFallback(img){
   <div class="in">
   <div class="brand">
     <div class="brand-text">
-      <h1>ICTD Weekly Status Report <span class="version-badge">v6.7</span></h1>
+      <h1>ICTD Weekly Status Report <span class="version-badge">v6.8</span></h1>
       <p class="sub">Sulaiman Al Rajhi University — Executive Directorate of Communications &amp; Information Technology</p>
     </div>
   </div>
@@ -852,7 +878,7 @@ function brandFallback(img){
       <fieldset id="report-fields" class="report-fields">
       <label id="status-label">Overall Status</label>
       <div class="rag-choice" id="rag-choice">
-        <label class="opt-green"><input type="radio" name="rag" value="Green"><span>🟢 On Track</span></label>
+        <label class="opt-green sel-green"><input type="radio" name="rag" value="Green" checked><span>🟢 On Track</span></label>
         <label class="opt-amber"><input type="radio" name="rag" value="Amber"><span>🟡 At Risk</span></label>
         <label class="opt-red"><input type="radio" name="rag" value="Red"><span>🔴 Critical</span></label>
       </div>
@@ -1010,7 +1036,7 @@ function brandFallback(img){
 <footer class="sru-footer sru-tech-bg-dark">
   <div class="in">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> <span class="or">or</span> Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
-    <div class="footer-version">ICTD Weekly Status Report — Version 6.7 · Sulaiman Al Rajhi University</div>
+    <div class="footer-version">ICTD Weekly Status Report — Version 6.8 · Sulaiman Al Rajhi University</div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener noreferrer"
        aria-label="ITOC — IT Operations Center, Forms" title="ITOC — IT Operations Center · Forms">
       <img src="https://ictsru.github.io/brand/logos/itoc-logo.png" data-fallback="itoc" onerror="brandFallback(this)" alt="ITOC — IT Operations Center">
@@ -1021,6 +1047,13 @@ function brandFallback(img){
 <button id="btn-top" class="no-print" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
 
 <div class="toast" id="toast"></div>
+<div class="save-overlay" id="save-overlay" role="alertdialog" aria-live="assertive" aria-label="Saved">
+  <div class="save-card">
+    <div class="ring"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h2 id="save-title">تم الحفظ بنجاح</h2>
+    <p class="sub" id="save-sub">تم حفظ تقرير القطاع.<span class="en">Your report has been saved.</span></p>
+  </div>
+</div>
 
 <script>
 const SECTORS = [
@@ -1070,6 +1103,36 @@ function toast(msg){
   if(window.lucide) lucide.createIcons();
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(()=>{ t.style.display='none'; }, 2800);
+}
+
+// Big centered confirmation shown in the middle of the screen after a save.
+// Dismisses on its own, or when clicked / Esc.
+function showSavedBanner(titleAr, subAr, subEn){
+  const ov = document.getElementById('save-overlay');
+  if(!ov){ toast(titleAr || 'تم الحفظ'); return; }
+  document.getElementById('save-title').textContent = titleAr || 'تم الحفظ بنجاح';
+  document.getElementById('save-sub').innerHTML =
+    (subAr || 'تم حفظ تقرير القطاع.') + '<span class="en">' + (subEn || 'Your report has been saved.') + '</span>';
+  ov.classList.add('show');
+  clearTimeout(window._saveBannerTimer);
+  const hide = ()=>{ ov.classList.remove('show'); clearTimeout(window._saveBannerTimer); };
+  window._saveBannerTimer = setTimeout(hide, 3200);
+  ov.onclick = hide;
+  document.addEventListener('keydown', function esc(e){ if(e.key==='Escape'){ hide(); document.removeEventListener('keydown', esc); } });
+}
+
+// Default "Submitted By" = the signed-in university account (resolved server-side
+// from the access list; BOOTSTRAP is assigned later in the file, so guard it).
+function defaultSubmitter(){
+  try { return (typeof BOOTSTRAP !== 'undefined' && BOOTSTRAP && BOOTSTRAP.userName) ? BOOTSTRAP.userName : ''; }
+  catch(e){ return ''; }
+}
+
+// Select an Overall Status radio and apply its highlight. Default is On Track.
+function selectStatus(value){
+  document.querySelectorAll('#rag-choice label').forEach(l=>l.classList.remove('sel-green','sel-amber','sel-red'));
+  const inp = document.querySelector('#rag-choice input[value="'+value+'"]');
+  if(inp){ inp.checked = true; inp.parentElement.classList.add('sel-'+value.toLowerCase()); }
 }
 
 // Local-safe YYYY-MM-DD (never use toISOString here: it shifts to UTC and can
@@ -1645,8 +1708,8 @@ function populateSubmittedBy(selected){
     return el.options.length > 1;
   }catch(e){ return false; }
 }
-populateSubmittedBy('');
-window.addEventListener('load', function(){ populateSubmittedBy(''); });
+populateSubmittedBy(defaultSubmitter());
+window.addEventListener('load', function(){ populateSubmittedBy(defaultSubmitter()); selectStatus('Green'); });
 
 document.getElementById('todayLabel').insertAdjacentHTML('beforeend', '<span>'+new Date().toLocaleDateString('en-GB', {year:'numeric', month:'long', day:'numeric'})+'</span>');
 
@@ -1943,7 +2006,10 @@ document.getElementById('btn-submit').addEventListener('click', async ()=>{
   };
   try{
     await saveReport(data);
-    toast('Report saved for '+sector+' — week of '+week);
+    const label = document.getElementById('f-sector').selectedOptions[0]
+      ? document.getElementById('f-sector').selectedOptions[0].textContent.trim() : sector;
+    showSavedBanner('تم الحفظ بنجاح', 'تم حفظ تقرير ' + label + ' لأسبوع ' + week + '.',
+      'Saved ' + label + ' — week of ' + week + '.');
     clearFormAfterSave();
   }catch(e){
     toast('Could not save. Please try again.');
@@ -1958,9 +2024,9 @@ function resetForm(){
   setEvents([], true);
   setSessions([], true);
   setAttachments([], true);
-  populateSubmittedBy('');
-  document.querySelectorAll('#rag-choice input').forEach(i=>{ i.checked = false; });
-  document.querySelectorAll('#rag-choice label').forEach(l=>l.classList.remove('sel-green','sel-amber','sel-red'));
+  populateSubmittedBy(defaultSubmitter());
+  // Default Overall Status is On Track for every fresh form.
+  selectStatus('Green');
 }
 function clearFormAfterSave(){
   resetForm();

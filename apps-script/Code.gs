@@ -25,7 +25,7 @@
 /* ▼▼▼ CONFIG — change per platform ▼▼▼ */
 const APP_NAME       = 'التقرير الأسبوعي لحالة تقنية المعلومات';
 const APP_NAME_EN    = 'ICTD Weekly Status Report';
-const APP_VERSION    = '6.7';
+const APP_VERSION    = '6.8';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 
@@ -150,11 +150,13 @@ function getInitialData_() {
       rows: n8nGet_(N8N_DATA),
       editable: editableSectors_(currentEmail_()),
       isAdmin: isAdmin_(currentEmail_()),
+      userEmail: currentEmail_(),
+      userName: currentUserName_(currentEmail_()),
       loadedAt: new Date().toISOString()
     };
   } catch (e) {
     console.error('getInitialData_ failed: ' + e);
-    return { rows: [], editable: editableSectors_(currentEmail_()), isAdmin: isAdmin_(currentEmail_()), error: String(e && e.message || e) };
+    return { rows: [], editable: editableSectors_(currentEmail_()), isAdmin: isAdmin_(currentEmail_()), userEmail: currentEmail_(), userName: currentUserName_(currentEmail_()), error: String(e && e.message || e) };
   }
 }
 
@@ -443,6 +445,26 @@ function setupSectorOwners() {
  * =================================================================== */
 
 /** True if this email is an administrator (OWNER_EMAILS or an active admin row). */
+/**
+ * Display name for a signed-in email, used to pre-select "Submitted By".
+ * Prefers the name on the access list; otherwise builds a readable name from
+ * the email's local part (e.g. m.elmahdy -> "M Elmahdy").
+ */
+function currentUserName_(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email) return '';
+  try {
+    var rows = allUsers_();
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].email === email && rows[i].name) return rows[i].name;
+    }
+  } catch (e) {}
+  var local = email.split('@')[0] || '';
+  return local.split(/[._-]+/).filter(String)
+    .map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); })
+    .join(' ');
+}
+
 function isAdmin_(email) {
   if (!email) return false;
   email = email.toLowerCase();

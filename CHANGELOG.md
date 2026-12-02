@@ -1,5 +1,8 @@
 # Changelog
 
+## v6.8 — 2026-12-02
+- Weekly-update form: default Overall Status = On Track, pre-select the signed-in user as Submitted By, and show a big centered 'Saved' confirmation banner
+
 ## v6.7 — 2026-11-17
 - v6.7 — Request-access email now sent via n8n (Access Request Email workflow) instead of MailApp, so it needs no extra Google authorization
 
