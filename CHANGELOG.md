@@ -1,5 +1,8 @@
 # Changelog
 
+## v6.9 — 2026-12-02
+- Auto-load each sector/week entry on selection (manual Load button removed) with an explanatory banner + live status line; remove the Atef sector from all sector lists
+
 ## v6.8 — 2026-12-02
 - Weekly-update form: default Overall Status = On Track, pre-select the signed-in user as Submitted By, and show a big centered 'Saved' confirmation banner
 

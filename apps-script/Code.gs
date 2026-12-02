@@ -25,7 +25,7 @@
 /* ▼▼▼ CONFIG — change per platform ▼▼▼ */
 const APP_NAME       = 'التقرير الأسبوعي لحالة تقنية المعلومات';
 const APP_NAME_EN    = 'ICTD Weekly Status Report';
-const APP_VERSION    = '6.8';
+const APP_VERSION    = '6.9';
 const ALLOWED_DOMAIN = 'sr.edu.sa';
 const FAVICON_URL    = 'https://ictsru.github.io/ITOC/assets/itoc-logo.png';
 
@@ -102,8 +102,7 @@ const DEFAULT_SECTOR_OWNERS = [
   ['Ammar',     'Ammar',           'a.alrowedan@sr.edu.sa', 'matrix: Ammar'],
   ['Nayed',     'Nayed',           'n.alrashidi@sr.edu.sa', 'matrix: Nayed'],
   ['AbdAlazez', 'Abd Alazez',      'a.alawaji@sr.edu.sa',   'matrix: Abd Alazez'],
-  ['Azzam',     'Azzam',           'a.alaqeel@sr.edu.sa',   'matrix: Azzam'],
-  ['Atef',      'Atef',            'a.elnadi@sr.edu.sa',    'Atef Elnadi']
+  ['Azzam',     'Azzam',           'a.alaqeel@sr.edu.sa',   'matrix: Azzam']
 ];
 const OWNERS_HEADERS = ['sector', 'label', 'owners', 'notes'];
 /* ▲▲▲ CONFIG ▲▲▲ */

@@ -4,7 +4,7 @@
 <meta name="version" content="<?= version ?>">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ICTD Weekly Status Report — v6.8</title>
+<title>ICTD Weekly Status Report — v6.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -90,6 +90,26 @@
   :root[data-theme="dark"] .readonly-top{background:rgba(224,169,58,.14); border-color:rgba(224,169,58,.4); color:#f0d28a;}
   :root[data-theme="dark"] .readonly-top svg{color:#e0a93a;}
   @media print{ .readonly-top{display:none;} }
+
+  /* Auto-load explanation banner + live status line (v6.9) */
+  .info-banner{display:flex; align-items:flex-start; gap:11px; background:#eef4ff; border:1.5px solid #c3d6f5;
+    border-radius:12px; padding:12px 14px; margin:10px 0 6px; color:#234; font-size:13.5px; line-height:1.6; position:relative;}
+  .info-banner[hidden]{display:none;}
+  .info-banner svg{width:20px; height:20px; flex:none; margin-top:1px; color:#2f6fe0;}
+  .info-banner b{display:block; font-weight:800; margin-bottom:2px; font-size:14px; color:#1d4ea8;}
+  .info-banner .en{display:block; direction:ltr; font-size:12.5px; opacity:.85; margin-top:1px;}
+  .info-banner .info-x{position:absolute; top:6px; inset-inline-start:10px; background:none; border:none; color:#5a6b86;
+    font-size:20px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:6px;}
+  .info-banner .info-x:hover{background:rgba(47,111,224,.12);}
+  .autoload-status{font-size:12.5px; font-weight:700; margin:2px 0 14px; display:flex; align-items:center; gap:7px;}
+  .autoload-status[hidden]{display:none;}
+  .autoload-status svg{width:15px; height:15px; flex:none;}
+  .autoload-status.found{color:var(--green);}
+  .autoload-status.blank{color:#8a6d00;}
+  :root[data-theme="dark"] .info-banner{background:rgba(47,111,224,.14); border-color:rgba(47,111,224,.4); color:#cfe0ff;}
+  :root[data-theme="dark"] .info-banner b{color:#9cc0ff;}
+  :root[data-theme="dark"] .autoload-status.blank{color:#e0c35a;}
+  @media print{ .info-banner, .autoload-status{display:none;} }
 
   /* v5.0 — signed-in account, from the Apps Script session */
   .user-chip{
@@ -815,7 +835,7 @@ function brandFallback(img){
   <div class="in">
   <div class="brand">
     <div class="brand-text">
-      <h1>ICTD Weekly Status Report <span class="version-badge">v6.8</span></h1>
+      <h1>ICTD Weekly Status Report <span class="version-badge">v6.9</span></h1>
       <p class="sub">Sulaiman Al Rajhi University — Executive Directorate of Communications &amp; Information Technology</p>
     </div>
   </div>
@@ -861,10 +881,21 @@ function brandFallback(img){
         <option value="Nayed">Nayed</option>
         <option value="AbdAlazez">Abd Alazez</option>
         <option value="Azzam">Azzam</option>
-        <option value="Atef">Atef</option>
         </select>
-        <button class="btn secondary" id="btn-load" type="button"><i data-lucide="rotate-ccw"></i> Load My Existing Entry</button>
       </div>
+
+      <!-- v6.9 — data now loads automatically when a sector/week is chosen. -->
+      <div id="autoload-info" class="info-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 16v-5"/><path d="M12 8h.01"/></svg>
+        <div>
+          <b>التحميل التلقائي · Loads automatically</b>
+          <span>عند اختيار القطاع والأسبوع تظهر بياناتك المحفوظة تلقائيًا — لم يعد هناك حاجة لزر «تحميل بياناتي».
+          <span class="en">Pick a sector and week and your saved entry appears on its own — no need to click “Load” any more.</span></span>
+        </div>
+        <button type="button" class="info-x" id="autoload-dismiss" aria-label="إغلاق · dismiss">&times;</button>
+      </div>
+      <div id="autoload-status" class="autoload-status" hidden></div>
 
       <div id="readonly-top" class="readonly-top" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1036,7 +1067,7 @@ function brandFallback(img){
 <footer class="sru-footer sru-tech-bg-dark">
   <div class="in">
     <div class="sru-support"><b>For Support:</b> Dial <span class="star">*</span> <span class="or">or</span> Send email to: <a href="mailto:servicedesk@sr.edu.sa">servicedesk@sr.edu.sa</a></div>
-    <div class="footer-version">ICTD Weekly Status Report — Version 6.8 · Sulaiman Al Rajhi University</div>
+    <div class="footer-version">ICTD Weekly Status Report — Version 6.9 · Sulaiman Al Rajhi University</div>
     <a class="sru-itoc" href="https://ictsru.github.io/ITOC/#forms" target="_blank" rel="noopener noreferrer"
        aria-label="ITOC — IT Operations Center, Forms" title="ITOC — IT Operations Center · Forms">
       <img src="https://ictsru.github.io/brand/logos/itoc-logo.png" data-fallback="itoc" onerror="brandFallback(this)" alt="ITOC — IT Operations Center">
@@ -1069,7 +1100,6 @@ const SECTORS = [
   {code:'Nayed', label:'Nayed', name:'Nayed', color:'var(--p3)', icon:'user'},
   {code:'AbdAlazez', label:'Abd Alazez', name:'Abd Alazez', color:'var(--p4)', icon:'user'},
   {code:'Azzam', label:'Azzam', name:'Azzam', color:'var(--p5)', icon:'user'},
-  {code:'Atef', label:'Atef', name:'Atef', color:'var(--p6)', icon:'user'},
 ];
 const RAG_PILL = {Green:'pill-green', Amber:'pill-amber', Red:'pill-red'};
 
@@ -1610,11 +1640,44 @@ function toggleCoffeeSection(){
   document.getElementById('status-label').textContent = autoStatus ? 'Overall Status (automatic)' : 'Overall Status';
   if(autoStatus) updateAutoStatus();
 }
-// Changing the sector or the week means a different entry — clear the form so
-// the previously shown data doesn't look like it belongs to the new selection.
-function onSectorOrWeekChange(){ resetForm(); toggleCoffeeSection(); }
+// v6.9 — Changing the sector or week now AUTO-LOADS that entry (no button).
+// If an entry exists it is shown; if not, the form resets to a blank default.
+let _autoloadSeq = 0;
+function setAutoloadStatus(kind, text){
+  const el = document.getElementById('autoload-status');
+  if(!el) return;
+  if(!kind){ el.hidden = true; el.innerHTML = ''; return; }
+  const icon = kind==='found'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+  el.className = 'autoload-status ' + kind;
+  el.innerHTML = icon + '<span></span>';
+  el.querySelector('span').textContent = text;
+  el.hidden = false;
+}
+async function onSectorOrWeekChange(){
+  const week = document.getElementById('f-week').value;
+  const sector = document.getElementById('f-sector').value;
+  const sel = document.getElementById('f-sector').selectedOptions[0];
+  const label = sel ? sel.textContent.trim() : sector;
+  if(!week || !sector){ resetForm(); toggleCoffeeSection(); setAutoloadStatus(null); return; }
+  const seq = ++_autoloadSeq;
+  setAutoloadStatus('blank', '…جارٍ تحميل بيانات ' + label);
+  const found = await loadEntry(week, sector, { silent:true });
+  if(seq !== _autoloadSeq) return;                 // a newer change superseded this
+  setAutoloadStatus(found ? 'found' : 'blank',
+    found ? ('تم تحميل بيانات ' + label + ' المحفوظة · existing entry loaded')
+          : ('لا توجد بيانات محفوظة لـ ' + label + ' هذا الأسبوع — نموذج جديد · no entry yet, blank form'));
+}
 document.getElementById('f-sector').addEventListener('change', onSectorOrWeekChange);
 document.getElementById('f-week').addEventListener('change', onSectorOrWeekChange);
+// Dismiss the explanation banner and remember the choice.
+(function(){
+  const info = document.getElementById('autoload-info');
+  const x = document.getElementById('autoload-dismiss');
+  try{ if(localStorage.getItem('ictd_autoload_info')==='hidden' && info) info.hidden = true; }catch(e){}
+  if(x) x.addEventListener('click', ()=>{ if(info) info.hidden = true; try{ localStorage.setItem('ictd_autoload_info','hidden'); }catch(e){} });
+})();
 toggleCoffeeSection();
 
 document.querySelectorAll('.btn-add').forEach(btn=>{
@@ -1709,7 +1772,13 @@ function populateSubmittedBy(selected){
   }catch(e){ return false; }
 }
 populateSubmittedBy(defaultSubmitter());
-window.addEventListener('load', function(){ populateSubmittedBy(defaultSubmitter()); selectStatus('Green'); });
+window.addEventListener('load', function(){
+  populateSubmittedBy(defaultSubmitter());
+  selectStatus('Green');
+  // Auto-load the entry for the sector/week shown on first paint (BOOTSTRAP is
+  // ready by now), so data is already there without any button.
+  onSectorOrWeekChange();
+});
 
 document.getElementById('todayLabel').insertAdjacentHTML('beforeend', '<span>'+new Date().toLocaleDateString('en-GB', {year:'numeric', month:'long', day:'numeric'})+'</span>');
 
@@ -2033,11 +2102,20 @@ function clearFormAfterSave(){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-document.getElementById('btn-load').addEventListener('click', async ()=>{
-  const week = document.getElementById('f-week').value;
-  const sector = document.getElementById('f-sector').value;
-  const data = await getReport(week, sector);
-  if(!data){ resetForm(); toast('No existing entry for this sector / week — the form is blank.'); return; }
+// Load a sector/week entry into the form. Returns true if an entry existed.
+// Used by the automatic sector/week change handler (v6.9) — the old manual
+// "Load My Existing Entry" button was removed as data now loads on its own.
+async function loadEntry(week, sector, opts){
+  opts = opts || {};
+  let data = null;
+  try { data = await getReport(week, sector); }
+  catch(e){ if(!opts.silent) toast('Could not load the entry. Please try again.'); }
+  if(!data){
+    resetForm();
+    toggleCoffeeSection();
+    if(!opts.silent) toast('No existing entry for this sector / week — the form is blank.');
+    return false;
+  }
   setListValues('list-activities', parseStoredList(data.activities));
   setListValues('list-issues', parseStoredList(data.issues));
   setListValues('list-support', parseStoredList(data.support));
@@ -2046,11 +2124,12 @@ document.getElementById('btn-load').addEventListener('click', async ()=>{
   setEvents(parseStoredEvents(data.events));
   setSessions(parseStoredSessions(data.sessions));
   toggleCoffeeSection();
-  populateSubmittedBy(data.submittedBy || '');
+  populateSubmittedBy(data.submittedBy || defaultSubmitter());
   const ragInput = document.querySelector('#rag-choice input[value="'+data.status+'"]');
   if(ragInput){ ragInput.checked = true; ragInput.dispatchEvent(new Event('change')); }
-  toast('Loaded existing entry.');
-});
+  if(!opts.silent) toast('Loaded existing entry.');
+  return true;
+}
 
 // DASHBOARD
 async function populateWeekSelect(selectEl){
